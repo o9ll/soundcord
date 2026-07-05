@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: transparent;
+    font-family: 'Inter', -apple-system, sans-serif;
+    user-select: none;
+    overflow: hidden;
+  }
+  #mp-wrap {
+    width: 320px; height: 100px;
+    background: rgba(18,18,18,0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.10);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+    cursor: grab;
+    position: relative;
+  }
+  #mp-wrap:active { cursor: grabbing; }
+  #mp-art {
+    width: 60px; height: 60px; border-radius: 8px;
+    background: #222; flex-shrink: 0; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #mp-art img { width:100%; height:100%; object-fit:cover; }
+  #mp-info { flex:1; min-width:0; }
+  #mp-title {
+    font-size: 13px; font-weight: 600; color: #fff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #mp-artist {
+    font-size: 11px; color: rgba(255,255,255,0.45);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin-top: 3px;
+  }
+  #mp-controls {
+    display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+  }
+  .mp-btn {
+    background: none; border: none; cursor: pointer;
+    color: rgba(255,255,255,0.6);
+    display: flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 50%;
+    transition: color .15s, background .15s;
+    padding: 0; flex-shrink: 0;
+  }
+  .mp-btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+  #mp-btn-play {
+    width: 40px; height: 40px;
+    background: #ff5500; color: #fff; border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(255,85,0,0.4);
+  }
+  #mp-btn-play:hover { background: #ff6a1f; color: #fff; }
+  #mp-close {
+    position: absolute; top: 7px; right: 9px;
+    background: none; border: none; cursor: pointer;
+    color: rgba(255,255,255,0.25);
+    width: 18px; height: 18px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    transition: color .15s;
+    padding: 0;
+  }
+  #mp-close:hover { color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.08); }
+  #mp-open {
+    position: absolute; bottom: 7px; right: 9px;
+    background: none; border: none; cursor: pointer;
+    color: rgba(255,255,255,0.2);
+    width: 16px; height: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: color .15s;
+    padding: 0;
+  }
+  #mp-open:hover { color: rgba(255,255,255,0.6); }
+  #mp-progress {
+    position: absolute; bottom: 0; left: 14px; right: 14px; height: 2px;
+    background: rgba(255,255,255,0.08); border-radius: 1px; overflow: hidden;
+  }
+  #mp-prog-fill {
+    height: 100%; background: #ff5500; border-radius: 1px;
+    width: 0%; transition: width .3s linear;
+  }
+</style>
+</head>
+<body>
+<div id="mp-wrap">
+
+  <!-- Fermer -->
+  <button id="mp-close" onclick="closeMp()" title="Fermer">
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+    </svg>
+  </button>
+
+  <!-- Ouvrir SoundCord -->
+  <button id="mp-open" onclick="openMain()" title="Ouvrir SoundCord">
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/><polyline points="9 21 3 21 3 15"/><line x1="3" y1="21" x2="12" y2="12"/>
+    </svg>
+  </button>
+
+  <!-- Pochette -->
+  <div id="mp-art">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" stroke-linecap="round">
+      <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+    </svg>
+  </div>
+
+  <!-- Infos -->
+  <div id="mp-info">
+    <div id="mp-title">Rien en cours</div>
+    <div id="mp-artist">—</div>
+  </div>
+
+  <!-- Contrôles -->
+  <div id="mp-controls">
+
+    <!-- Précédent -->
+    <button class="mp-btn" id="mp-btn-prev" onclick="cmd('prev')" title="Précédent">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="19 20 9 12 19 4" fill="currentColor" stroke="none"/>
+        <line x1="5" y1="4" x2="5" y2="20"/>
+      </svg>
+    </button>
+
+    <!-- Play / Pause -->
+    <button class="mp-btn" id="mp-btn-play" onclick="cmd('toggle')" title="Lecture / Pause">
+      <!-- Icône Play -->
+      <svg id="ico-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <polygon points="6 3 20 12 6 21"/>
+      </svg>
+      <!-- Icône Pause -->
+      <svg id="ico-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="display:none">
+        <rect x="5" y="3" width="4" height="18" rx="1"/>
+        <rect x="15" y="3" width="4" height="18" rx="1"/>
+      </svg>
+    </button>
+
+    <!-- Suivant -->
+    <button class="mp-btn" id="mp-btn-next" onclick="cmd('next')" title="Suivant">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="5 4 15 12 5 20" fill="currentColor" stroke="none"/>
+        <line x1="19" y1="4" x2="19" y2="20"/>
+      </svg>
+    </button>
+
+  </div>
+
+  <div id="mp-progress"><div id="mp-prog-fill"></div></div>
+</div>
+
+<script>
+  // Drag
+  let dragging=false, ox=0, oy=0;
+  const wrap = document.getElementById('mp-wrap');
+  wrap.addEventListener('mousedown', e=>{
+    if(e.target.closest('button')) return;
+    dragging=true; ox=e.screenX; oy=e.screenY;
+  });
+  document.addEventListener('mousemove', e=>{
+    if(!dragging) return;
+    window.sc.sendMiniCmd({type:'drag', dx:e.screenX-ox, dy:e.screenY-oy});
+    ox=e.screenX; oy=e.screenY;
+  });
+  document.addEventListener('mouseup', ()=>dragging=false);
+
+  function cmd(type) { window.sc.sendMiniCmd({type}); }
+  function closeMp()  { window.sc.closeMiniPlayer(); }
+  function openMain() { window.sc.focusMain(); }
+
+  window.sc.onMiniState(state=>{
+    document.getElementById('mp-title').textContent  = state.title  || 'Rien en cours';
+    document.getElementById('mp-artist').textContent = state.artist || '—';
+    const artEl = document.getElementById('mp-art');
+    if(state.artworkUrl) {
+      const img = artEl.querySelector('img');
+      if(!img || img.src !== state.artworkUrl) artEl.innerHTML = `<img src="${state.artworkUrl}">`;
+    } else {
+      artEl.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
+    }
+    document.getElementById('ico-play').style.display  = state.playing ? 'none'  : 'block';
+    document.getElementById('ico-pause').style.display = state.playing ? 'block' : 'none';
+    document.getElementById('mp-prog-fill').style.width = (state.progress||0) + '%';
+  });
+</script>
+</body>
+</html>

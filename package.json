@@ -1,0 +1,59 @@
+{
+  "name": "soundcord",
+  "version": "1.0.0",
+  "description": "SoundCord - Music Social Platform",
+  "main": "src/main/index.js",
+  "author": "SoundCord",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "admin": "node admin-panel/admin-server.js",
+    "build": "electron-builder build --win --x64",
+    "build:portable": "electron-builder build --win portable --x64"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "uuid": "^9.0.0",
+    "node-fetch": "^2.7.0"
+  },
+  "devDependencies": {
+    "electron": "^29.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.soundcord.app",
+    "productName": "SoundCord",
+    "copyright": "SoundCord 2025",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "assets/icon.ico",
+      "executableName": "SoundCord",
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "SoundCord.exe",
+      "requestExecutionLevel": "user",
+      "splashImage": null
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "assets",
+        "to": "assets"
+      }
+    ],
+    "asar": true,
+    "compression": "maximum"
+  }
+}

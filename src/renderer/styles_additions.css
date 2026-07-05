@@ -1,0 +1,85 @@
+/* ── Messages scroll fix ── */
+#msgs-chat-inner { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+
+/* ── Profile color field hidden ── */
+.profile-color-field { display: none !important; }
+
+/* ── Bouton like rouge — forcer fill sur SVG quand fav-on ── */
+.t-btn.fav-on svg,
+.album-fav-btn.fav-on svg,
+#pb-heart.fav-on svg {
+  fill: currentColor !important;
+}
+
+/* ── Pistes sans stream (Spotify non trouvé) : toujours cliquables, jamais grises ── */
+#pl-table tbody tr {
+  opacity: 1 !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+}
+#pl-table tbody tr td {
+  color: inherit !important;
+}
+/* Marquer visuellement les pistes en cours de résolution */
+.pl-td-name.no-stream {
+  color: var(--text2);
+}
+.pl-td-name.no-stream::after {
+  content: ' — recherche...';
+  font-size: 10px;
+  color: var(--acc);
+  font-style: italic;
+  opacity: 0;
+  animation: fadeInOut 1.5s ease-in-out infinite;
+}
+@keyframes fadeInOut {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
+/* ── Boutons player : toujours visibles et actifs ── */
+#player-bar .pb-btn,
+#player-bar .pb-btn-sm,
+#pb-shuffle,
+#pb-loop {
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: flex !important;
+  pointer-events: auto !important;
+}
+
+/* ── Boutons macOS (traffic lights) ── */
+#titlebar-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  -webkit-app-region: no-drag;
+}
+
+.mac-btn {
+  width: 13px !important;
+  height: 13px !important;
+  border-radius: 50% !important;
+  border: none !important;
+  padding: 0 !important;
+  cursor: pointer;
+  position: relative;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  font-size: 0;
+  transition: filter 0.15s ease;
+  flex-shrink: 0;
+}
+
+.mac-close    { background: #FF5F57 !important; box-shadow: 0 0 0 1px rgba(0,0,0,0.25) inset; }
+.mac-minimize { background: #FEBC2E !important; box-shadow: 0 0 0 1px rgba(0,0,0,0.2) inset; }
+.mac-maximize { background: #28C840 !important; box-shadow: 0 0 0 1px rgba(0,0,0,0.2) inset; }
+
+.mac-btn:hover { filter: brightness(0.82); }
+
+/* Icônes au survol */
+.mac-close:hover::before    { content: '×'; font-size: 10px; color: #820005; font-weight: 900; line-height: 1; }
+.mac-minimize:hover::before { content: '–'; font-size: 10px; color: #7D5000; font-weight: 900; line-height: 1; }
+.mac-maximize:hover::before { content: '+';  font-size: 10px; color: #006400; font-weight: 900; line-height: 1; }

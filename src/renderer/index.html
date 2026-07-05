@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SoundCord</title>
+<link rel="stylesheet" href="styles.css"/>
+<link rel="stylesheet" href="styles_additions.css"/>
+</head>
+<body>
+
+<div id="titlebar">
+  <div id="titlebar-left">
+    <button id="sidebar-toggle" onclick="toggleSidebar()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div id="titlebar-logo" onclick="return false;" style="cursor:default;user-select:none;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path fill="#ff5500" d="M8.65 1.51A2 2 0 0 0 6 3.41v9.88A3.98 3.98 0 0 0 4.5 13C2.57 13 1 14.34 1 16s1.57 3 3.5 3S8 17.66 8 16V5.4l11 3.81v7.08a3.98 3.98 0 0 0-1.5-.29c-1.93 0-3.5 1.34-3.5 3s1.57 3 3.5 3 3.5-1.34 3.5-3V7.03c0-.74-.47-1.4-1.18-1.65L8.65 1.51Z"/></svg>
+      SoundCord
+    </div>
+  </div>
+  <div id="titlebar-controls">
+    <button onclick="window.sc.close()" class="tbc mac-btn mac-close" title="Fermer"></button>
+    <button onclick="window.sc.minimize()" class="tbc mac-btn mac-minimize" title="Minimiser"></button>
+    <button onclick="window.sc.maximize()" class="tbc mac-btn mac-maximize" title="Plein écran"></button>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div id="auth-screen" class="fullscreen active">
+  <div class="auth-bg"><div class="auth-orb a1"></div><div class="auth-orb a2"></div></div>
+  <div class="auth-box">
+    <div class="auth-brand">
+      <svg width="44" height="44" viewBox="0 0 24 24"><path fill="#ff5500" d="M8.65 1.51A2 2 0 0 0 6 3.41v9.88A3.98 3.98 0 0 0 4.5 13C2.57 13 1 14.34 1 16s1.57 3 3.5 3S8 17.66 8 16V5.4l11 3.81v7.08a3.98 3.98 0 0 0-1.5-.29c-1.93 0-3.5 1.34-3.5 3s1.57 3 3.5 3 3.5-1.34 3.5-3V7.03c0-.74-.47-1.4-1.18-1.65L8.65 1.51Z"/></svg>
+      <span>SoundCord</span>
+    </div>
+    <div class="auth-tabs">
+      <button class="atab active" onclick="switchAuthTab('login')">Connexion</button>
+      <button class="atab" onclick="switchAuthTab('register')">Inscription</button>
+    </div>
+    <div id="form-login" class="aform active">
+      <div class="field"><label>Pseudo</label><input type="text" id="login-u" placeholder="ton_pseudo" autocomplete="username"/></div>
+      <div class="field"><label>Mot de passe</label><input type="password" id="login-p" placeholder="..." onkeydown="if(event.key==='Enter')doLogin()"/></div>
+      <div id="login-err" class="ferr"></div>
+      <div id="login-status" style="font-size:11px;color:var(--text3);text-align:center;margin-top:-4px;min-height:14px"></div>
+      <button class="btn-acc" onclick="doLogin()">Se connecter</button>
+    </div>
+    <div id="form-register" class="aform">
+      <div class="field"><label>Pseudo</label><input type="text" id="reg-u" placeholder="ton_pseudo"/></div>
+      <div class="field"><label>Email <span class="opt">(optionnel)</span></label><input type="email" id="reg-e" placeholder="email@exemple.com"/></div>
+      <div class="field"><label>Mot de passe</label><input type="password" id="reg-p" placeholder="min. 6 caracteres" onkeydown="if(event.key==='Enter')doRegister()"/></div>
+      <div id="reg-err" class="ferr"></div>
+      <button class="btn-acc" onclick="doRegister()">Creer mon compte</button>
+    </div>
+  </div>
+</div>
+
+<!-- SC CONNECT -->
+<div id="sc-screen" class="fullscreen">
+  <div class="auth-bg"><div class="auth-orb a1"></div></div>
+  <div class="auth-box" style="max-width:420px">
+    <div class="auth-brand">
+      <svg width="44" height="44" viewBox="0 0 24 24"><path fill="#ff5500" d="M8.65 1.51A2 2 0 0 0 6 3.41v9.88A3.98 3.98 0 0 0 4.5 13C2.57 13 1 14.34 1 16s1.57 3 3.5 3S8 17.66 8 16V5.4l11 3.81v7.08a3.98 3.98 0 0 0-1.5-.29c-1.93 0-3.5 1.34-3.5 3s1.57 3 3.5 3 3.5-1.34 3.5-3V7.03c0-.74-.47-1.4-1.18-1.65L8.65 1.51Z"/></svg>
+      <span>Associer SoundCloud</span>
+    </div>
+    <p style="color:rgba(255,255,255,0.5);font-size:13px;margin-bottom:20px;line-height:1.6">Recupere automatiquement ton <strong style="color:#ff5500">client_id</strong> SoundCloud.</p>
+    <div class="sc-steps">
+      <div class="sc-step done" id="sc-step1"><div class="step-dot">&#10003;</div><span>Compte SoundCord cree</span></div>
+      <div class="sc-step" id="sc-step2"><div class="step-dot">2</div><span>Connexion SoundCloud</span></div>
+      <div class="sc-step" id="sc-step3"><div class="step-dot">3</div><span>Recuperation client_id</span></div>
+    </div>
+    <div id="sc-status" style="min-height:18px;font-size:13px;color:#ff5500;margin-bottom:10px;text-align:center"></div>
+    <button class="btn-sc" onclick="connectSoundCloud()" id="btn-sc">Recuperer automatiquement</button>
+    <button class="btn-skip" onclick="skipSc()">Passer cette etape</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="fullscreen">
+  <aside id="sidebar">
+    <div class="si active" data-tab="home" onclick="goTab('home')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Accueil</span>
+    </div>
+    <div class="si" data-tab="messages" onclick="goTab('messages')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Messages</span>
+    </div>
+    <div class="sidebar-section">Bibliotheque</div>
+    <div class="si" data-tab="playlists" onclick="goTab('playlists')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>Playlists</span>
+    </div>
+    <div class="si" data-tab="favorites" onclick="goTab('favorites')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Favoris</span>
+    </div>
+    <div class="si" data-tab="profile" onclick="goTab('profile')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profil</span>
+    </div>
+    <div class="si" data-tab="recommendations" onclick="goTab('recommendations')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg><span>Pour toi</span>
+    </div>
+    <div class="si admin-only hidden" data-tab="admin" onclick="goTab('admin')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><span>Admin</span>
+    </div>
+    <div class="sidebar-section" style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;padding-right:12px">Mes Playlists <button class="sidebar-new-pl" onclick="showCreatePlaylist()" title="Nouvelle playlist">+</button></div>
+    <div id="sidebar-playlists"></div>
+    <div class="sidebar-bottom">
+      <button class="btn-logout" onclick="doLogout()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Deconnexion
+      </button>
+    </div>
+  </aside>
+
+  <div id="panel">
+    <div id="topbar">
+      <div id="greeting">Bonjour !</div>
+      <div id="topbar-right">
+        <div id="topbar-search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="top-search" placeholder="Artistes, titres..." onkeydown="if(event.key==='Enter')doSearch()"/>
+        </div>
+        <button id="settings-btn" onclick="showSettings()" title="Paramètres" style="width:34px;height:34px;border-radius:8px;background:var(--bg3);border:none;cursor:pointer;color:var(--text2);display:flex;align-items:center;justify-content:center">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <div id="user-avatar-btn" onclick="goTab('profile')"><span id="avatar-letter">U</span></div>
+      </div>
+    </div>
+
+    <div id="content">
+
+      <!-- HOME -->
+      <div id="tab-home" class="tab active">
+        <section class="section">
+          <h2 class="section-title">Ecouter a nouveau</h2>
+          <div id="recent-grid" class="album-grid"></div>
+        </section>
+        <section class="section">
+          <h2 class="section-title">Mes Favoris</h2>
+          <div id="favs-home-grid" class="album-grid"></div>
+        </section>
+        <section class="section">
+          <h2 class="section-title">✨ Découvertes pour toi</h2>
+          <div id="home-reco-artists" style="margin-bottom:10px"></div>
+          <div id="home-reco-status" style="color:var(--text3);font-size:13px;margin-bottom:12px"></div>
+          <div id="home-reco-grid" class="album-grid"></div>
+        </section>
+      </div>
+
+      <!-- BROWSE -->
+      <div id="tab-browse" class="tab">
+        <div id="search-bar-inline">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="browse-search-input" placeholder="Recherche un titre, artiste... ou colle un lien de partage" onkeydown="if(event.key==='Enter')doBrowseSearch()"/>
+          <button onclick="doBrowseSearch()">Rechercher</button>
+        </div>
+        <div id="browse-status" class="status-line"></div>
+        <div id="browse-artists"></div>
+        <h3 id="browse-tracks-title" style="display:none;font-size:13px;color:var(--text3);font-weight:600;margin:16px 0 12px;text-transform:uppercase;letter-spacing:.05em">Sons</h3>
+        <div id="browse-results" class="track-list-container"></div>
+      </div>
+
+      <!-- PAGE ARTISTE (dynamique) -->
+      <div id="tab-artist" class="tab"></div>
+
+      <!-- FAVORITES -->
+      <div id="tab-favorites" class="tab">
+        <h1 class="page-title">Mes Favoris</h1>
+        <div id="favs-grid" class="album-grid" style="margin-top:20px"></div>
+      </div>
+
+      <!-- PLAYLISTS -->
+      <div id="tab-playlists" class="tab">
+        <div id="playlists-view">
+          <div class="page-header">
+            <h1 class="page-title">Playlists</h1>
+            <div style="display:flex;gap:10px;align-items:center">
+              <button class="btn-import" onclick="showImportModal()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+                Importer
+              </button>
+              <button class="btn-create" onclick="showCreatePlaylist()">+ Nouvelle</button>
+              <button class="btn-create" onclick="showOpenSharedLink()" style="background:var(--bg4);border:1px solid rgba(255,255,255,0.12)">&#128279; Ouvrir un lien</button>
+            </div>
+          </div>
+          <div id="playlists-grid" class="album-grid" style="margin-top:20px"></div>
+        </div>
+        <div id="playlist-detail" style="display:none">
+          <div id="pl-hero">
+            <div id="pl-hero-art"></div>
+            <div id="pl-hero-info">
+              <div id="pl-hero-type">Playlist</div>
+              <h1 id="pl-hero-name"></h1>
+              <div id="pl-hero-meta"></div>
+              <div id="pl-hero-desc"></div>
+              <div id="pl-hero-btns">
+                <button class="pl-btn-play" onclick="playCurrentPlaylist()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+                  Lire
+                </button>
+                <button class="pl-btn-back" onclick="closePlDetail()">Retour</button>
+                <button class="pl-btn-del" onclick="deleteCurrentPlaylist()">Supprimer</button>
+                <button class="pl-btn-back" id="btn-share-pl" onclick="shareCurrentPlaylist()" style="background:var(--bg4);border:1px solid rgba(255,255,255,0.12)">🔗 Partager</button>
+                <button class="pl-btn-back" onclick="showEditPlaylist()" style="background:var(--bg4);border:1px solid rgba(255,255,255,0.12)">✏️ Modifier</button>
+              </div>
+            </div>
+          </div>
+          <div style="height:1px;background:rgba(255,255,255,0.07)"></div>
+          <div id="pl-table-wrap">
+            <table id="pl-table">
+              <thead>
+                <tr>
+                  <th class="tc-num">#</th>
+                  <th class="tc-title">Titre</th>
+                  <th class="tc-artist">Artiste</th>
+                  <th class="tc-date">Ajoute</th>
+                  <th class="tc-dur">Duree</th>
+                  <th class="tc-more"></th>
+                </tr>
+              </thead>
+              <tbody id="pl-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- MESSAGES -->
+      <div id="tab-messages" class="tab msgs-tab">
+        <div id="msgs-contacts-panel">
+          <div class="msgs-search-wrap">
+            <input type="text" id="user-search" placeholder="Chercher..." oninput="searchUsers(this.value)"/>
+            <div id="user-results"></div>
+          </div>
+          <div id="contacts-list"></div>
+        </div>
+        <div id="msgs-chat-panel">
+          <div id="msgs-no-chat">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <p>Selectionne un contact</p>
+          </div>
+          <div id="msgs-chat-inner" style="display:none;height:100%;flex-direction:column">
+            <div id="chat-header"></div>
+            <div id="chat-messages"></div>
+            <div id="chat-input-row">
+              <input type="text" id="chat-input" placeholder="Envoyer un message..." onkeydown="if(event.key==='Enter')sendMsg()"/>
+              <button onclick="sendMsg()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+      <div id="tab-profile" class="tab" style="padding:0;overflow-y:auto">
+        <div id="profile-cover-wrap">
+          <div id="profile-banner" onclick="editProfileBanner()">
+            <div id="profile-banner-inner"></div>
+            <div class="profile-banner-overlay"><span>📷 Modifier</span></div>
+          </div>
+          <div id="profile-hero-overlay">
+            <div id="profile-avatar-wrap">
+              <div id="profile-big-avatar" onclick="editProfileAvatar()">
+                <span id="profile-av-letter">U</span>
+                <div class="avatar-edit-overlay">📷</div>
+              </div>
+            </div>
+            <div id="profile-hero-right">
+              <div id="profile-name-row">
+                <h1 id="profile-username-display"></h1>
+                <span id="profile-verified-badge"></span>
+                <div id="profile-badges-display"></div>
+                <span id="profile-role-badge" class="profile-role-pill"></span>
+              </div>
+              <div id="profile-handle"></div>
+              <div id="profile-followers-count" style="display:none;color:rgba(255,255,255,0.55);font-size:13px;margin-bottom:4px"></div>
+              <div id="profile-bio-display"></div>
+              <div id="profile-social-links"></div>
+              <div id="profile-action-btns">
+                <button class="prof-btn prof-btn-acc" onclick="showEditProfile()">&#9998; Modifier</button>
+                <button class="prof-btn" onclick="showUploadTrack()">🎤 Poster</button>
+                <button class="prof-btn" onclick="showSettings()">⚙️ Paramètres</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="profile-body">
+          <h2 class="profile-section-title">Mes playlists</h2>
+          <div id="profile-playlists-grid" class="album-grid" style="margin-bottom:32px"></div>
+          <h2 class="profile-section-title">🎤 Sons postés</h2>
+          <div id="profile-posted-list"></div>
+        </div>
+      </div>
+
+      <!-- RECOMMANDATIONS -->
+      <div id="tab-recommendations" class="tab">
+        <div class="page-header">
+          <h1 class="page-title">✨ Pour toi</h1>
+        </div>
+        <div id="reco-artists" style="margin-bottom:16px"></div>
+        <div id="reco-status" style="color:var(--text3);font-size:13px;margin-bottom:16px"></div>
+        <div id="reco-grid" class="album-grid"></div>
+      </div>
+
+      <!-- ADMIN -->
+      <div id="tab-admin" class="tab">
+        <h1 class="page-title">Administration</h1>
+        <div id="admin-stats" class="stats-row"></div>
+        <div class="admin-sub-tabs">
+          <button class="ast active" onclick="switchAdminSub('users')">Utilisateurs</button>
+          <button class="ast" onclick="switchAdminSub('stats')">Statistiques</button>
+        </div>
+        <div id="admin-users-panel">
+          <input type="text" class="admin-filter" id="admin-filter" placeholder="Filtrer..." oninput="filterAdminUsers(this.value)"/>
+          <div id="admin-table-wrap">
+            <table id="admin-table">
+              <thead><tr><th>Pseudo</th><th>Email</th><th>Badges</th><th>Role</th><th>Statut</th><th>SC</th><th>Actions</th></tr></thead>
+              <tbody id="admin-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="admin-stats-panel" style="display:none"><div id="big-stats-grid"></div></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- PLAYER BAR -->
+<div id="player-bar">
+  <div id="pb-left">
+    <div id="pb-art">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    </div>
+    <div id="pb-meta"><div id="pb-title">Rien en cours</div><div id="pb-artist">-</div></div>
+    <button id="pb-heart" onclick="toggleFavCurrent()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    </button>
+  </div>
+  <div id="pb-center">
+    <div id="pb-controls">
+      <button class="pb-btn" id="pb-shuffle" onclick="toggleShuffle()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+      </button>
+      <button class="pb-btn" onclick="navTrack(-1)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="19,20 9,12 19,4"/><rect x="5" y="4" width="3" height="16"/></svg>
+      </button>
+      <button class="pb-btn pb-play" id="pb-play" onclick="togglePause()">
+        <svg id="ico-play" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+        <svg id="ico-pause" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+      </button>
+      <button class="pb-btn" onclick="navTrack(1)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,4 15,12 5,20"/><rect x="16" y="4" width="3" height="16"/></svg>
+      </button>
+      <button class="pb-btn" id="pb-loop" onclick="toggleLoop()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      </button>
+    </div>
+    <div id="pb-progress-row">
+      <span id="pb-pos">0:00</span>
+      <div id="pb-progress" onclick="seekTo(event)"><div id="pb-fill"></div></div>
+      <span id="pb-dur">0:00</span>
+    </div>
+  </div>
+  <div id="pb-right">
+    <button class="pb-btn-sm" onclick="showAddToPlaylist()" title="+ Playlist">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+    <div id="pb-vol-wrap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      <input type="range" id="vol-slider" min="0" max="100" value="80" oninput="setVolume(this.value)"/>
+    </div>
+    <button class="pb-btn-sm">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div id="overlay" onclick="closeModal()" style="display:none"></div>
+
+<div id="modal-add-pl" class="modal" style="display:none">
+  <h3>Ajouter a une playlist</h3>
+  <div id="modal-pl-list"></div>
+  <button class="btn-sm btn-outline" onclick="closeModal()" style="margin-top:8px">Annuler</button>
+</div>
+
+<div id="modal-create-pl" class="modal" style="display:none;min-width:380px">
+  <h3>Nouvelle playlist</h3>
+  <div class="pl-create-layout">
+    <div class="pl-img-picker" id="pl-create-img-preview" onclick="pickPlImage('create')">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      <span>Image</span>
+    </div>
+    <div style="flex:1">
+      <div class="field" style="margin-bottom:10px"><input type="text" id="new-pl-name" placeholder="Nom de la playlist..."/></div>
+      <input type="hidden" id="new-pl-img"/>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:12px">
+    <button class="btn-sm btn-acc" onclick="createPlaylist()">Créer</button>
+    <button class="btn-sm btn-outline" onclick="closeModal()">Annuler</button>
+  </div>
+</div>
+
+<div id="modal-edit-pl" class="modal" style="display:none;min-width:380px">
+  <h3>Modifier la playlist</h3>
+  <input type="hidden" id="edit-pl-id"/>
+  <div class="pl-create-layout">
+    <div class="pl-img-picker" id="pl-edit-img-preview" onclick="pickPlImage('edit')">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      <span>Image</span>
+    </div>
+    <div style="flex:1">
+      <div class="field" style="margin-bottom:10px"><label style="font-size:12px;color:var(--text3)">Nom</label><input type="text" id="edit-pl-name" placeholder="Nom..."/></div>
+      <input type="hidden" id="edit-pl-img"/>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:12px">
+    <button class="btn-sm btn-acc" onclick="saveEditPlaylist()">Sauvegarder</button>
+    <button class="btn-sm btn-outline" onclick="closeModal()">Annuler</button>
+  </div>
+</div>
+
+<div id="modal-edit-profile" class="modal" style="display:none;min-width:440px">
+  <h3>&#9998; Modifier le profil</h3>
+  <div class="field"><label>Pseudo d'affichage</label><input type="text" id="ep-display" placeholder="Ton nom affiché..."/></div>
+  <div class="field"><label>Bio</label><textarea id="ep-bio" placeholder="Parle de toi..." style="resize:vertical;min-height:80px;background:var(--bg4);color:var(--text1);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:13px;font-family:inherit;width:100%;box-sizing:border-box" onkeydown="event.stopPropagation()"></textarea></div>
+  <div class="field">
+    <label>Avatar</label>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div id="ep-avatar-preview" style="width:56px;height:56px;border-radius:50%;background:var(--bg4);border:2px solid var(--border);background-size:cover;background-position:center;flex-shrink:0"></div>
+      <button type="button" class="btn-sm btn-outline" onclick="pickAvatarFile()">📂 Choisir depuis mon PC</button>
+    </div>
+  </div>
+  <div class="field">
+    <label>Bannière</label>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div id="ep-banner-preview" style="width:120px;height:40px;border-radius:6px;background:var(--bg4);border:2px solid var(--border);background-size:cover;background-position:center;flex-shrink:0"></div>
+      <button type="button" class="btn-sm btn-outline" onclick="pickBannerFile()">📂 Choisir depuis mon PC</button>
+    </div>
+  </div>
+  <div id="ep-err" class="ferr"></div>
+  <div style="display:flex;gap:8px;margin-top:12px">
+    <button class="btn-sm btn-acc" onclick="saveEditProfile()">Sauvegarder</button>
+    <button class="btn-sm btn-outline" onclick="closeModal()">Annuler</button>
+  </div>
+</div>
+
+<div id="modal-upload-track" class="modal" style="display:none;min-width:440px">
+  <h3>🎤 Poster un son</h3>
+  <div style="display:flex;gap:14px;margin-bottom:14px">
+    <div>
+      <div id="upload-art-preview" style="width:80px;height:80px;border-radius:8px;background:var(--bg4);border:1.5px dashed var(--border);cursor:pointer;background-size:cover;background-position:center" onclick="pickTrackArtwork()" title="Choisir une image">
+        <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--text3);font-size:10px">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Image
+        </div>
+      </div>
+    </div>
+    <div style="flex:1">
+      <div class="field" style="margin-bottom:8px">
+        <label>Fichier audio (MP3, WAV, FLAC...)</label>
+        <button type="button" class="btn-sm btn-outline" style="width:100%;padding:10px;justify-content:center" onclick="pickAudioFile()">📂 Choisir un fichier audio...</button>
+        <div id="upload-file-label" style="margin-top:4px;font-size:12px;color:var(--text3)">Aucun fichier choisi</div>
+      </div>
+      <div class="field"><input type="text" id="upload-title" placeholder="Titre du son..."/></div>
+    </div>
+  </div>
+  <div id="upload-err" style="color:#e55;font-size:12px;min-height:16px;margin-bottom:8px"></div>
+  <div style="display:flex;gap:8px">
+    <button class="btn-sm btn-acc" onclick="doUploadTrack()">Poster</button>
+    <button class="btn-sm btn-outline" onclick="closeModal()">Annuler</button>
+  </div>
+</div>
+
+<!-- MODAL PARAMÈTRES -->
+<div id="modal-settings" class="modal" style="display:none;min-width:520px;max-width:560px">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+    <h3 style="margin:0">⚙️ Paramètres</h3>
+    <button class="btn-sm btn-outline" onclick="closeModal()">&#10005;</button>
+  </div>
+  <div style="display:flex;gap:4px;background:var(--bg3);border-radius:8px;padding:3px;margin-bottom:18px">
+  <button id="stab-account" class="ast active" onclick="switchSettingsTab('account')">Compte</button>
+  <button id="stab-social"  class="ast" onclick="switchSettingsTab('social')">Réseaux sociaux</button>
+  <button id="stab-audio"   class="ast" onclick="switchSettingsTab('audio')">Audio</button>
+    <button id="stab-theme"   class="ast" onclick="switchSettingsTab('theme')">Apparence</button>
+  </div>
+  <div id="spanel-account">
+    <div class="field"><label>Pseudo</label><input type="text" id="st-username" placeholder="ton_pseudo"/></div>
+    <div class="field"><label>Email</label><input type="email" id="st-email" placeholder="email@exemple.com"/></div>
+    <div style="height:1px;background:var(--border);margin:14px 0"></div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:10px">Changer le mot de passe</div>
+    <div class="field"><label>Mot de passe actuel</label><input type="password" id="st-cur-pw" placeholder="..."/></div>
+    <div class="field"><label>Nouveau mot de passe</label><input type="password" id="st-new-pw" placeholder="min. 6 caractères"/></div>
+    <div id="st-acc-err" class="ferr"></div>
+    <div id="st-acc-ok" style="color:#22c55e;font-size:12px;min-height:16px"></div>
+    <button class="btn-sm btn-acc" onclick="saveAccountSettings()" style="margin-top:12px">Sauvegarder</button>
+  </div>
+  <div id="spanel-social" style="display:none">
+    <p style="color:var(--text3);font-size:12px;margin-bottom:14px">Tes liens s'affichent sur ton profil. Laisse vide pour retirer.</p>
+    <div id="st-social-list" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+  <div id="spanel-audio" style="display:none">
+    <p style="color:var(--text3);font-size:12px;margin-bottom:14px">Choisis le périphérique de sortie audio pour SoundCord.</p>
+    <div id="st-audio-devices" style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;padding-right:4px"></div>
+  </div>
+  <div id="spanel-theme" style="display:none">
+    <p style="color:var(--text3);font-size:12px;margin-bottom:14px">Choisis l’apparence de SoundCord. Le thème Acrylic rend la fenêtre transparente avec un effet de flou.</p>
+    <div class="theme-cards">
+      <div class="theme-card" id="tc-dark" onclick="applyTheme('dark')">
+        <div class="theme-preview theme-preview-dark"><div class="theme-acc-dot"></div></div>
+        <div class="theme-card-label">Sombre</div>
+      </div>
+      <div class="theme-card" id="tc-white" onclick="applyTheme('white')">
+        <div class="theme-preview theme-preview-white"><div class="theme-acc-dot"></div></div>
+        <div class="theme-card-label">Clair</div>
+      </div>
+      <div class="theme-card" id="tc-acrylic" onclick="applyTheme('acrylic')">
+        <div class="theme-preview theme-preview-acrylic"><div class="theme-acc-dot"></div></div>
+        <div class="theme-card-label">Acrylic</div>
+      </div>
+    </div>
+    <p style="color:var(--text3);font-size:11px;margin-top:12px">&#9432; Le thème Acrylic nécessite Windows 11 ou macOS pour l’effet de transparence optimale.</p>
+  </div>
+</div>
+
+<div id="modal-edit-user" class="modal" style="display:none">
+  <h3>Modifier l'utilisateur</h3>
+  <input type="hidden" id="edit-uid"/>
+  <div class="field"><label>Pseudo</label><input type="text" id="edit-uname"/></div>
+  <div class="field"><label>Email</label><input type="text" id="edit-uemail"/></div>
+  <div class="field" style="flex-direction:row;align-items:center;gap:8px">
+    <input type="checkbox" id="edit-uadmin" style="width:auto;margin:0"/>
+    <label style="margin:0;color:rgba(255,255,255,0.6)">Admin</label>
+  </div>
+  <div class="field">
+    <label>Badge (emoji)</label>
+    <div style="display:flex;gap:6px">
+      <input type="text" id="badge-inp" placeholder="ex: 🔥 ⭐" style="flex:1"/>
+      <button class="btn-sm btn-acc" onclick="addBadge()">+</button>
+    </div>
+  </div>
+  <div id="edit-badges" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"></div>
+  <div style="display:flex;gap:8px">
+    <button class="btn-sm btn-acc" onclick="saveEditUser()">Sauvegarder</button>
+    <button class="btn-sm btn-outline" onclick="closeModal()">Annuler</button>
+  </div>
+</div>
+
+<!-- Context menu -->
+<div id="track-ctx-menu" style="display:none">
+  <div class="ctx-item" id="ctx-play">Lire</div>
+  <div class="ctx-item" id="ctx-fav">Favori</div>
+  <div class="ctx-item" id="ctx-add-pl">+ Ajouter a playlist</div>
+  <div class="ctx-item ctx-danger" id="ctx-remove">Retirer de la playlist</div>
+</div>
+
+<!-- IMPORT MODAL -->
+<div id="modal-import" class="modal" style="display:none;min-width:500px;max-width:540px">
+  <div id="import-step1">
+    <div class="import-header">
+      <h3>Importer une playlist</h3>
+      <p class="import-sub">Colle le lien d'une playlist SoundCloud, Spotify ou Deezer</p>
+    </div>
+    <div class="import-services">
+      <div class="import-service" id="svc-sc" onclick="selectService('soundcloud')">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M8.65 1.51A2 2 0 0 0 6 3.41v9.88A3.98 3.98 0 0 0 4.5 13C2.57 13 1 14.34 1 16s1.57 3 3.5 3S8 17.66 8 16V5.4l11 3.81v7.08a3.98 3.98 0 0 0-1.5-.29c-1.93 0-3.5 1.34-3.5 3s1.57 3 3.5 3 3.5-1.34 3.5-3V7.03c0-.74-.47-1.4-1.18-1.65L8.65 1.51Z"/></svg>
+        <span>SoundCloud</span>
+      </div>
+      <div class="import-service" id="svc-sp" onclick="selectService('spotify')">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424a.622.622 0 0 1-.857.207c-2.348-1.435-5.304-1.76-8.785-.964a.622.622 0 0 1-.277-1.215c3.809-.87 7.076-.496 9.712 1.115a.622.622 0 0 1 .207.857zm1.223-2.722a.779.779 0 0 1-1.072.257c-2.687-1.652-6.785-2.131-9.965-1.166a.779.779 0 0 1-.968-.52.779.779 0 0 1 .52-.968c3.632-1.102 8.147-.568 11.228 1.325a.779.779 0 0 1 .257 1.072zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71a.935.935 0 1 1-.543-1.79c3.532-1.072 9.404-.865 13.115 1.337a.935.935 0 0 1-.955 1.61z"/></svg>
+        <span>Spotify</span>
+      </div>
+      <div class="import-service" id="svc-dz" onclick="selectService('deezer')">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M18.81 13.36h-2.79v1.79h2.79v-1.79zm0-2.59h-2.79v1.79h2.79v-1.79zm0-2.58h-2.79v1.79h2.79V8.19zM15.45 16h-2.79v1.79h2.79V16zm0-2.64h-2.79v1.79h2.79v-1.79zm0-2.59h-2.79v1.79h2.79v-1.79zm0-2.58h-2.79v1.79h2.79V8.19zM12.1 16h-2.79v1.79H12.1V16zm0-2.64H9.31v1.79H12.1v-1.79zm0-2.59H9.31v1.79H12.1v-1.79zM8.75 16H5.96v1.79h2.79V16zm0-2.64H5.96v1.79h2.79v-1.79z"/></svg>
+        <span>Deezer</span>
+      </div>
+    </div>
+    <div id="spotify-connect-bar" style="display:none;background:#1a1a2e;border:1px solid #1db954;border-radius:8px;padding:10px 14px;margin-bottom:12px;align-items:center;gap:10px;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#1db954"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424a.622.622 0 0 1-.857.207c-2.348-1.435-5.304-1.76-8.785-.964a.622.622 0 0 1-.277-1.215c3.809-.87 7.076-.496 9.712 1.115a.622.622 0 0 1 .207.857zm1.223-2.722a.779.779 0 0 1-1.072.257c-2.687-1.652-6.785-2.131-9.965-1.166a.779.779 0 0 1-.968-.52.779.779 0 0 1 .52-.968c3.632-1.102 8.147-.568 11.228 1.325a.779.779 0 0 1 .257 1.072zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71a.935.935 0 1 1-.543-1.79c3.532-1.072 9.404-.865 13.115 1.337a.935.935 0 0 1-.955 1.61z"/></svg>
+      <span id="spotify-connect-status" style="flex:1;font-size:13px;color:#ccc">Connecte ton compte Spotify pour importer toutes tes playlists sans limite</span>
+      <button id="spotify-connect-btn" onclick="connectSpotify()" class="btn-sm" style="background:#1db954;color:#000;font-weight:700;border:none;padding:6px 14px;border-radius:6px;cursor:pointer">Connecter</button>
+    </div>
+    <div class="import-url-wrap">
+      <div class="import-url-input-row">
+        <div id="import-url-icon">&#128279;</div>
+        <input type="text" id="import-url" placeholder="Colle le lien ici..."
+          oninput="onImportUrlChange(this.value)"
+          onpaste="setTimeout(()=>onImportUrlChange(document.getElementById('import-url').value),50)"/>
+        <button id="import-clear-btn" onclick="clearImportUrl()" style="display:none">&#10005;</button>
+      </div>
+      <div id="import-url-hint" class="import-hint"></div>
+    </div>
+    <div id="import-err" class="import-error"></div>
+    <div class="import-footer">
+      <button class="btn-sm btn-outline" onclick="closeModal()">Annuler</button>
+      <button class="btn-sm btn-acc" id="import-preview-btn" onclick="doImportPreview()" disabled>Analyser</button>
+    </div>
+  </div>
+
+  <div id="import-step2" style="display:none">
+    <div class="import-preview-card">
+      <div id="import-preview-art" class="import-preview-art"></div>
+      <div class="import-preview-info">
+        <div id="import-preview-source" class="import-source-badge"></div>
+        <div id="import-preview-name" class="import-preview-name"></div>
+        <div id="import-preview-count" class="import-preview-count"></div>
+        <div id="import-preview-desc" class="import-preview-desc"></div>
+      </div>
+    </div>
+    <div id="import-tracks-preview" class="import-tracks-preview"></div>
+    <div id="import-step2-err" class="import-error"></div>
+    <div class="import-footer">
+      <button class="btn-sm btn-outline" onclick="backToImportStep1()">Retour</button>
+      <button class="btn-sm btn-acc" id="import-confirm-btn" onclick="doImportConfirm()">Importer</button>
+    </div>
+  </div>
+
+  <div id="import-step3" style="display:none">
+    <div class="import-progress-wrap">
+      <div class="import-spinner"></div>
+      <div id="import-progress-text" class="import-progress-text">Import en cours...</div>
+      <div class="import-progress-bar-wrap"><div id="import-progress-bar" class="import-progress-bar"></div></div>
+    </div>
+  </div>
+
+  <div id="import-step4" style="display:none">
+    <div class="import-success-wrap">
+      <div class="import-success-icon">&#10003;</div>
+      <div id="import-success-msg" class="import-success-msg"></div>
+      <div style="display:flex;gap:10px;margin-top:20px">
+        <button class="btn-sm btn-acc" onclick="goToImportedPlaylist()">Voir la playlist</button>
+        <button class="btn-sm btn-outline" onclick="closeModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL OUVRIR LIEN PARTAGE -->
+<div id="modal-open-share" class="modal" style="display:none;min-width:420px">
+  <h3>&#128279; Ouvrir une playlist partagée</h3>
+  <p style="color:var(--text3);font-size:13px;margin-bottom:14px">Colle le lien <code style="background:var(--bg4);padding:2px 6px;border-radius:4px;font-size:12px">soundcord://share/...</code> reçu d'un ami</p>
+  <div class="field"><input type="text" id="shared-link-input" placeholder="soundcord://share/abc123..." style="font-family:monospace;font-size:13px"/></div>
+  <div id="shared-link-err" class="ferr" style="margin-bottom:8px"></div>
+  <div id="share-preview-wrap" style="display:none;background:var(--bg4);border-radius:8px;padding:12px 14px;margin-bottom:14px">
+    <div id="share-preview-name" style="font-weight:700;margin-bottom:4px"></div>
+    <div id="share-preview-owner" style="font-size:12px;color:var(--text3);margin-bottom:4px"></div>
+    <div id="share-preview-count" style="font-size:12px;color:var(--text2)"></div>
+    <button id="btn-import-shared" class="btn-sm btn-acc" style="margin-top:10px;width:100%">Importer dans ma bibliothèque</button>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn-sm btn-outline" onclick="closeModal()">Annuler</button>
+    <button id="btn-open-shared" class="btn-sm btn-acc" onclick="openSharedLink()">Ouvrir</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

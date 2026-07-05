@@ -1,0 +1,5 @@
+// PATCH app.js — remplacer la fonction playTrack
+// La nouvelle version gère :
+// 1. Pistes Spotify (streamUrl vide) → message d'info sans crash
+// 2. Pistes Deezer (preview 30s) → lecture directe via Audio()
+// 3. Pistes SoundCloud → résolution via sc:resolveStream comme avant
